@@ -1,0 +1,118 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserPrefs(data, userId) {
+      return data.keys().hasAll(['ownerId', 'theme', 'chartStyle', 'defaultNodeMode', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'theme', 'chartStyle', 'defaultNodeMode',
+          'show3DLabels', 'showOrbitRings', 'autoRotate', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.theme in ['dark', 'light']
+        && data.chartStyle in ['north', 'south']
+        && data.defaultNodeMode in ['true', 'mean']
+        && (!('show3DLabels' in data) || data.show3DLabels is bool)
+        && (!('showOrbitRings' in data) || data.showOrbitRings is bool)
+        && (!('autoRotate' in data) || data.autoRotate is bool)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidKundali(data, userId, kundaliId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'birthDate', 'birthTime', 'isTimeUnknown',
+          'placeName', 'latitude', 'longitude', 'timezoneId', 'utcOffsetMinutes',
+          'nodeMode', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'birthDate', 'birthTime', 'isTimeUnknown',
+          'placeName', 'latitude', 'longitude', 'timezoneId', 'utcOffsetMinutes',
+          'nodeMode', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == kundaliId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.birthDate is string && data.birthDate.size() == 10 && data.birthDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.birthTime is string && data.birthTime.size() == 5 && data.birthTime.matches('^\\d{2}:\\d{2}$')
+        && data.isTimeUnknown is bool
+        && data.placeName is string && data.placeName.size() <= 160
+        && (data.latitude is int || data.latitude is float) && data.latitude >= -90 && data.latitude <= 90
+        && (data.longitude is int || data.longitude is float) && data.longitude >= -180 && data.longitude <= 180
+        && data.timezoneId is string && data.timezoneId.size() <= 64
+        && (data.utcOffsetMinutes is int || data.utcOffsetMinutes is float) && data.utcOffsetMinutes >= -840 && data.utcOffsetMinutes <= 840
+        && data.nodeMode in ['true', 'mean']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPrefs(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPrefs(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'theme', 'chartStyle', 'defaultNodeMode',
+          'show3DLabels', 'showOrbitRings', 'autoRotate', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /kundalis/{kundaliId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(kundaliId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(kundaliId)
+          && isValidKundali(incoming(), userId, kundaliId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(kundaliId)
+          && isValidKundali(incoming(), userId, kundaliId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'birthDate', 'birthTime', 'isTimeUnknown',
+            'placeName', 'latitude', 'longitude', 'timezoneId',
+            'utcOffsetMinutes', 'nodeMode', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(kundaliId);
+      }
+    }
+  }
+}

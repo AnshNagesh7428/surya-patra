@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="dark"] {
+  --bg-base: #090807;
+  --bg-center: #0d0c0b;
+  --bg-glow: rgba(227, 164, 75, 0.085);
+  --surface-glass: rgba(19, 18, 16, 0.78);
+  --surface-glass-strong: rgba(19, 18, 16, 0.90);
+  --surface-elevated: rgba(31, 29, 25, 0.72);
+  --surface-hover: rgba(237, 234, 228, 0.08);
+  --border-hairline: rgba(237, 234, 228, 0.11);
+  --border-strong: rgba(237, 234, 228, 0.22);
+
+  --text-primary: #edeae4;
+  --text-secondary: #b5afa5;
+  --text-muted: #837d73;
+
+  --accent: #e3a44b;
+  --accent-soft: rgba(227, 164, 75, 0.16);
+  --accent-ink: #120f0a;
+
+  /* Semantic node palette — Dark Obsidian */
+  --node-bhava: #e3a44b;
+  --node-graha: #4ea1ff;
+  --node-yoga: #22b57e;
+  --node-dosha: #e06133;
+  --node-domain: #9b8ff2;
+  --node-event: #f4f1eb;
+
+  --chart-line: rgba(237, 234, 228, 0.28);
+  --chart-line-strong: rgba(227, 164, 75, 0.55);
+  --chart-fill: rgba(19, 18, 16, 0.55);
+  --shadow-glass: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] {
+  --bg-base: #eceae5;
+  --bg-center: #f5f4f1;
+  --bg-glow: rgba(154, 90, 12, 0.065);
+  --surface-glass: rgba(251, 250, 248, 0.84);
+  --surface-glass-strong: rgba(251, 250, 248, 0.94);
+  --surface-elevated: rgba(240, 237, 231, 0.82);
+  --surface-hover: rgba(27, 26, 23, 0.06);
+  --border-hairline: rgba(27, 26, 23, 0.12);
+  --border-strong: rgba(27, 26, 23, 0.24);
+
+  --text-primary: #1b1a17;
+  --text-secondary: #4e4941;
+  --text-muted: #767066;
+
+  --accent: #9a5a0c;
+  --accent-soft: rgba(154, 90, 12, 0.12);
+  --accent-ink: #fbfaf8;
+
+  /* Semantic node palette — Light Parchment (darkened high-contrast) */
+  --node-bhava: #9a5a0c;
+  --node-graha: #1a5ea8;
+  --node-yoga: #117852;
+  --node-dosha: #a83e18;
+  --node-domain: #5a4cb0;
+  --node-event: #2c2924;
+
+  --chart-line: rgba(27, 26, 23, 0.28);
+  --chart-line-strong: rgba(154, 90, 12, 0.65);
+  --chart-fill: rgba(251, 250, 248, 0.72);
+  --shadow-glass: 0 12px 32px rgba(27, 26, 23, 0.09);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .font-serif-classical {
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  }
+
+  .cosmic-backdrop {
+    background: radial-gradient(circle at 50% 44%, var(--bg-glow) 0%, var(--bg-center) 38%, var(--bg-base) 100%);
+  }
+
+  .glass-panel {
+    background-color: var(--surface-glass);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .glass-panel-strong {
+    background-color: var(--surface-glass-strong);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  /* Software WebGL safety: keep crisp rgba surfaces without expensive backdrop blur compositing */
+  html[data-software-gl="true"] .glass-panel,
+  html[data-software-gl="true"] .glass-panel-strong {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: var(--surface-glass-strong);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Custom subtle scrollbars */
+  .subtle-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .subtle-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .subtle-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+  }
+  .subtle-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Forced light-mode A4 Print / PDF styling */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #161513 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #161513 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .a4-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #161513 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+}

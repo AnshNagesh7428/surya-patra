@@ -1,0 +1,6 @@
+{
+  "name": "Surya-Patra — Vedic Kundali Explorer",
+  "description": "Offline-first Vedic Kundali generator and interactive 3D cosmic constellation featuring all 16 Shodashavarga charts, Panchang, Vimshottari Dasha, and printable light-mode A4 PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
